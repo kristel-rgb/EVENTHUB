@@ -40,7 +40,17 @@ El servidor espera una conexión exitosa a MongoDB antes de empezar a escuchar. 
 npm test
 ```
 
-Jest ejecuta las pruebas con Node.js. Para las pruebas que necesiten persistencia, `tests/helpers/mongo-replica-set.js` expone un helper que inicia y cierra un replica set temporal con `mongodb-memory-server`; así los tests HTTP que no usan MongoDB no descargan ni arrancan el binario innecesariamente. La primera prueba que use el helper puede tardar mientras se descarga MongoDB. Los headers `x-test-user-*` solo se aceptan cuando `NODE_ENV=test`.
+Jest ejecuta las pruebas con Node.js. Para las pruebas que necesiten persistencia, `tests/helpers/mongo-replica-set.js` expone un helper que inicia y cierra un replica set temporal con `mongodb-memory-server`; así los tests HTTP que no usan MongoDB no arrancan el servidor innecesariamente. La primera ejecución de `npm test` descarga el binario de MongoDB y puede tardar; el helper permite hasta 120 segundos para iniciarlo. Los headers `x-test-user-*` solo se aceptan cuando `NODE_ENV=test`.
+
+## Seed de desarrollo
+
+`npm run seed` limpia y vuelve a cargar las colecciones de EventHub en la base indicada por `MONGODB_URI` en `backend/.env`. No usa `mongodb-memory-server` ni tiene una URI local de respaldo: configura el archivo `.env` antes de ejecutarlo. La primera cuenta administradora requiere `SEED_ADMIN_USERNAME`, `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD`; la contraseña se guarda como hash bcrypt. Las cinco cuentas de organizador (`organizador1`–`organizador5`) y las doce de cliente (`cliente01`–`cliente12`) usan la contraseña indicada por `SEED_USER_PASSWORD`, o `Demo2026Test` si la variable no existe. Todas las cuentas de prueba comparten esa contraseña, almacenada como hash.
+
+> **Atención:** el seed borra los documentos existentes de las colecciones que administra antes de cargarlos. Ejecútalo solo sobre una base de desarrollo o de pruebas.
+
+```bash
+npm run seed
+```
 
 ## Estructura
 
