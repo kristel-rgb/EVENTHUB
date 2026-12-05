@@ -62,7 +62,8 @@ describe('validaciones e índices de los modelos de dominio', () => {
     expect(event.price).toBe(10000)
 
     await expect(validEvent({ status: 'private' }).validate()).rejects.toHaveProperty('errors.status')
-    await expect(validEvent({ ticketTypes: [] }).validate()).rejects.toHaveProperty('errors.ticketTypes')
+    await expect(validEvent({ status: 'published', ticketTypes: [] }).validate())
+      .rejects.toHaveProperty('errors.ticketTypes')
     expect(indexExists(Event, { status: 1, date: 1 })).toBe(true)
     expect(indexExists(Event, { category: 1, status: 1, date: 1 })).toBe(true)
     expect(indexExists(Event, { organizer: 1, date: -1 })).toBe(true)
