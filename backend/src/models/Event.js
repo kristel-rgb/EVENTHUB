@@ -35,22 +35,28 @@ const eventSchema = new Schema({
   name: { type: String, required: true, trim: true, minlength: 3, maxlength: 120 },
   description: {
     type: String,
-    required: true,
+    required: [publishedEvent, 'La descripción es obligatoria para publicar.'],
+    default: '',
     trim: true,
     validate: {
       validator(value) { return !publishedEvent.call(this) || (typeof value === 'string' && value.length >= 40) },
       message: 'La descripción debe tener al menos 40 caracteres para publicar.',
     },
   },
-  category: { type: Schema.Types.ObjectId, ref: 'Category', required: true },
+  category: { type: Schema.Types.ObjectId, ref: 'Category', required: publishedEvent },
   imageUrl: { type: String, default: null },
-  location: { type: String, required: true, trim: true },
-  date: { type: Date, required: true },
+  location: { type: String, required: publishedEvent, default: '', trim: true },
+  date: { type: Date, required: publishedEvent },
   ticketTypes: {
     type: [ticketTypeSchema],
-    required: true,
+    default: [],
     validate: [
-      { validator: types => types.length >= 1 && types.length <= 6, message: 'Un evento debe tener entre 1 y 6 tipos de entrada.' },
+      {
+        validator(types) {
+          return !publishedEvent.call(this) || (types.length >= 1 && types.length <= 6)
+        },
+        message: 'Un evento publicado debe tener entre 1 y 6 tipos de entrada.',
+      },
       {
         validator(types) {
           const names = types.map(type => (type.name || '').toLocaleLowerCase())
@@ -60,9 +66,9 @@ const eventSchema = new Schema({
       },
     ],
   },
-  capacity: { type: Number, required: true, min: 1, validate: Number.isInteger },
-  availableSpots: { type: Number, required: true, min: 0, validate: Number.isInteger },
-  price: { type: Number, required: true, min: 0, validate: Number.isInteger },
+  capacity: { type: Number, default: 0, min: 0, validate: Number.isInteger },
+  availableSpots: { type: Number, default: 0, min: 0, validate: Number.isInteger },
+  price: { type: Number, default: 0, min: 0, validate: Number.isInteger },
   cancellationPolicy: {
     type: String,
     enum: ['until_start', '24h', '48h', '7d', 'none'],
@@ -84,11 +90,11 @@ const eventSchema = new Schema({
     required: true,
   },
   organizer: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-  summary: { type: String, required: publishedEvent, trim: true, maxlength: 160 },
+  summary: { type: String, required: [publishedEvent, 'El resumen es obligatorio para publicar.'], default: '', trim: true, maxlength: 160 },
   imageAlt: { type: String, trim: true },
-  venueName: { type: String, required: publishedEvent, trim: true },
+  venueName: { type: String, required: [publishedEvent, 'El lugar es obligatorio para publicar.'], trim: true },
   address: { type: String, trim: true },
-  city: { type: String, required: publishedEvent, trim: true },
+  city: { type: String, required: [publishedEvent, 'La ciudad es obligatoria para publicar.'], trim: true },
   province: { type: String, enum: provinces, required: publishedEvent },
   endDate: {
     type: Date,
