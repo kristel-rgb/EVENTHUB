@@ -1,0 +1,20 @@
+const express = require('express')
+const helmet = require('helmet')
+const morgan = require('morgan')
+const corsMiddleware = require('./config/cors')
+const routes = require('./routes')
+const notFound = require('./middlewares/not-found')
+const errorHandler = require('./middlewares/error-handler')
+
+const app = express()
+
+app.disable('x-powered-by')
+app.use(helmet())
+app.use(corsMiddleware)
+app.use(morgan('dev'))
+app.use(express.json({ limit: '1mb' }))
+app.use('/api/v1', routes)
+app.use(notFound)
+app.use(errorHandler)
+
+module.exports = app
