@@ -2,8 +2,12 @@ const express = require('express')
 const helmet = require('helmet')
 const morgan = require('morgan')
 const cookieParser = require('cookie-parser')
+const swaggerUi = require('swagger-ui-express')
+const swaggerDocument = require('./config/swagger')
 const corsMiddleware = require('./config/cors')
+
 require('./models')
+
 const routes = require('./routes')
 const notFound = require('./middlewares/not-found')
 const errorHandler = require('./middlewares/error-handler')
@@ -13,11 +17,19 @@ const app = express()
 app.disable('x-powered-by')
 app.use(helmet())
 app.use(corsMiddleware)
+
 morgan.token('safe-url', req => req.originalUrl.split('?')[0])
 
 app.use(morgan(':method :safe-url :status :response-time ms'))
 app.use(express.json({ limit: '1mb' }))
 app.use(cookieParser())
+
+app.get('/api/docs.json', (req, res) => {
+  res.json(swaggerDocument)
+})
+
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument))
+
 app.use('/api/v1', routes)
 app.use(notFound)
 app.use(errorHandler)
