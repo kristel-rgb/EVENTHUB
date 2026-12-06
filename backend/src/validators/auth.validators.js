@@ -22,7 +22,7 @@ function validateRequest(req, res, next) {
   next()
 }
 
-const validateRegister = [
+const profileFields = [
   body('firstName')
     .isString().bail().trim().notEmpty()
     .withMessage('El nombre es obligatorio.'),
@@ -38,18 +38,6 @@ const validateRegister = [
     .isString().bail().trim()
     .matches(/^[a-zA-Z0-9._]{4,20}$/)
     .withMessage('El nombre de usuario no es válido.'),
-
-  body('email')
-    .isString().bail().trim().isEmail()
-    .withMessage('El correo electrónico no es válido.')
-    .customSanitizer(value => value.toLowerCase()),
-
-  body('password')
-    .isString().bail()
-    .isLength({ min: 8 })
-    .withMessage('La contraseña debe tener al menos 8 caracteres.')
-    .custom(value => Buffer.byteLength(value, 'utf8') <= 72)
-    .withMessage('La contraseña es demasiado larga.'),
 
   body('phone')
     .isString().bail()
@@ -87,6 +75,28 @@ const validateRegister = [
     .custom(value => value === true)
     .withMessage('Debés aceptar los términos y condiciones.'),
 
+]
+
+const validateCompleteProfile = [
+  ...profileFields,
+  validateRequest,
+]
+
+const validateRegister = [
+  ...profileFields,
+
+  body('email')
+    .isString().bail().trim().isEmail()
+    .withMessage('El correo electrónico no es válido.')
+    .customSanitizer(value => value.toLowerCase()),
+
+  body('password')
+    .isString().bail()
+    .isLength({ min: 8 })
+    .withMessage('La contraseña debe tener al menos 8 caracteres.')
+    .custom(value => Buffer.byteLength(value, 'utf8') <= 72)
+    .withMessage('La contraseña es demasiado larga.'),
+
   validateRequest,
 ]
 
@@ -106,4 +116,5 @@ module.exports = {
   validateRequest,
   validateRegister,
   validateLogin,
+  validateCompleteProfile,
 }

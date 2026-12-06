@@ -44,7 +44,7 @@ const userSchema = new Schema({
     default: [],
   },
   firstName: { type: String, required: true, trim: true },
-  lastName1: { type: String, required: true, trim: true },
+  lastName1: { type: String, trim: true, default: '' },
   lastName2: { type: String, trim: true, default: '' },
   organizationName: { type: String, trim: true, default: null },
   accountType: {
