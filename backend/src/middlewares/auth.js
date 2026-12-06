@@ -133,4 +133,30 @@ function authorize(permission) {
   }
 }
 
-module.exports = { authenticate, authorize }
+function authorizeRole(...allowedRoles) {
+  return function (req, res, next) {
+    if (!req.user) {
+      return next(new AppError(
+        401,
+        'UNAUTHORIZED',
+        'Debés iniciar sesión.'
+      ))
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
+      return next(new AppError(
+        403,
+        'FORBIDDEN',
+        'No tenés permiso para realizar esta acción.'
+      ))
+    }
+
+    next()
+  }
+}
+
+module.exports = {
+  authenticate,
+  authorize,
+  authorizeRole,
+}
