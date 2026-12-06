@@ -69,6 +69,8 @@ const eventSchema = new Schema({
   capacity: { type: Number, default: 0, min: 0, validate: Number.isInteger },
   availableSpots: { type: Number, default: 0, min: 0, validate: Number.isInteger },
   price: { type: Number, default: 0, min: 0, validate: Number.isInteger },
+  ratingAvg: { type: Number, default: 0, min: 0, max: 5 },
+  ratingCount: { type: Number, default: 0, min: 0, validate: Number.isInteger },
   cancellationPolicy: {
     type: String,
     enum: ['until_start', '24h', '48h', '7d', 'none'],
