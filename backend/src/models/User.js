@@ -96,7 +96,7 @@ const userSchema = new Schema({
     },
   },
   address: { type: addressSchema, default: undefined },
-  passwordHash: { type: String, required: true, default: '', select: false },
+  passwordHash: { type: String, default: '', select: false },
   googleId: { type: String, default: undefined, select: false },
   permissionOverrides: {
     granted: { type: [{ type: String, trim: true }], default: [] },
