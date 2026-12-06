@@ -9,6 +9,7 @@ const {
   verifyRefreshToken,
   hashToken,
 } = require('../utils/auth-tokens')
+const verificationService = require('./verification.service')
 
 async function register(data) {
   const existingEmail = await repository.findUserByIdentifier(data.email)
@@ -44,6 +45,12 @@ async function register(data) {
     role: 'attendee',
     emailVerified: false,
   })
+
+  try {
+    await verificationService.sendVerification(user)
+  } catch (error) {
+    console.error('No se pudo enviar el correo de verificación:', error.name)
+  }
 
   return serializeUser(user)
 }
@@ -94,14 +101,6 @@ async function login(identifier, password) {
     )
   }
 
-  if (!user.emailVerified) {
-    throw new AppError(
-      403,
-      'EMAIL_NOT_VERIFIED',
-      'Debés verificar tu correo electrónico.'
-    )
-  }
-
   user.lastLoginAt = new Date()
   await user.save()
 
@@ -146,7 +145,6 @@ async function refresh(token) {
   if (
     !user ||
     user.status !== 'active' ||
-    !user.emailVerified ||
     String(user._id) !== payload.sub
   ) {
     throw invalidSession

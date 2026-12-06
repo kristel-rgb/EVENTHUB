@@ -64,7 +64,7 @@ async function authenticate(req, res, next) {
 
     const user = await repository.findUserById(payload.sub)
 
-    if (!user || user.status !== 'active' || !user.emailVerified) {
+    if (!user || user.status !== 'active') {
       throw new AppError(
         401,
         'UNAUTHORIZED',

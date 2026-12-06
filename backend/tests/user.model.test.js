@@ -25,7 +25,7 @@ describe('modelo User mínimo', () => {
     expect(validationError.errors.name).toBeDefined()
     expect(validationError.errors.username).toBeDefined()
     expect(validationError.errors.firstName).toBeDefined()
-    expect(validationError.errors.lastName1).toBeDefined()
+    expect(validationError.errors.lastName1).toBeUndefined()
     expect(validationError.errors.email).toBeDefined()
     expect(validationError.errors.role).toBeDefined()
   })

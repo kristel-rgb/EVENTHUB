@@ -5,6 +5,12 @@ const { MongoMemoryServer } = require('mongodb-memory-server')
 const app = require('../src/app')
 const User = require('../src/models/User')
 const Session = require('../src/models/Session')
+jest.mock('../src/services/email.service', () => ({
+  sendVerificationEmail: jest.fn().mockResolvedValue(undefined),
+  sendPasswordResetEmail: jest.fn().mockResolvedValue(undefined),
+  sendInvitationEmail: jest.fn().mockResolvedValue(undefined),
+  sendPasswordChangedEmail: jest.fn().mockResolvedValue(undefined),
+}))
 
 let mongo
 
@@ -88,16 +94,18 @@ describe('Authentication endpoints', () => {
     expect(response.status).toBe(401)
   })
 
-  test('Rejects unverified accounts', async () => {
+  test('Allows login before email verification', async () => {
     const response = await request(app)
-      .post('/api/v1/auth/login')
-      .send({
+        .post('/api/v1/auth/login')
+        .send({
         identifier: userData.email,
         password: userData.password,
-      })
+        })
 
-    expect(response.status).toBe(403)
-  })
+    expect(response.status).toBe(200)
+    expect(response.body.user.emailVerified).toBe(false)
+    expect(response.body.accessToken).toBeDefined()
+    })
 
   test('Login, profile, refresh and logout work', async () => {
     await User.updateOne(
