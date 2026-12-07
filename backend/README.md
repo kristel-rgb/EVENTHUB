@@ -100,3 +100,10 @@ Hoy la implementación solo acepta identidad simulada mediante headers en prueba
 ## Errores HTTP
 
 El middleware central responde siempre con `{ "code": "...", "message": "...", "details": null }` o con `details` por campo. `message` está en español y no se exponen trazas en respuestas de error 500.
+
+## Integración con AWS
+
+Instalá las dependencias de los adaptadores con `npm --prefix ../cloud ci` desde `backend/`.
+Para los correos de autenticación, configurá `AWS_REGION` y `SES_FROM` en el entorno del backend y proporcioná credenciales de AWS con permiso para enviar desde esa identidad.
+
+La Lambda en `cloud/lambdas/tareas/index.mjs` llama a `POST /api/v1/internal/jobs/run`. Configurá `BACKEND_URL` con la URL pública del backend y el mismo `JOB_SECRET` en el backend y la Lambda. La tarea cambia a `finished` los eventos publicados cuya fecha de finalización ya pasó. En eventos sin fecha de finalización se usa la fecha de inicio, como en el listado del organizador. La respuesta indica cuántos eventos cambiaron de estado.
