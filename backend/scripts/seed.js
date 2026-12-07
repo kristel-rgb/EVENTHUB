@@ -13,6 +13,7 @@ const Reservation = require('../src/models/Reservation')
 const Review = require('../src/models/Review')
 const Ticket = require('../src/models/Ticket')
 const User = require('../src/models/User')
+const { createQrValue } = require('../src/utils/ticket-qr')
 
 const categoryData = [
   ['Conciertos', 'conciertos'],
@@ -71,7 +72,7 @@ const permissionsByRole = {
   attendee: ['profile:read:own', 'profile:update:own', 'reservations:create', 'reservations:read:own', 'tickets:read:own', 'reviews:create', 'reviews:update:own'],
 }
 
-function makeUser({ name, username, email, role, organizationName = null, accountType = null, passwordHash }) {
+function makeUser({ name, username, email, role, organizationName = null, accountType = null, passwordHash, profile = {} }) {
   const [firstName, ...lastParts] = name.split(' ')
   const lastName1 = lastParts.shift() || 'EventHub'
   const lastName2 = lastParts.join(' ') || ''
@@ -90,7 +91,19 @@ function makeUser({ name, username, email, role, organizationName = null, accoun
     status: 'active',
     emailVerified: true,
     permissionOverrides: { granted: [], revoked: [] },
+    ...profile,
   })
+}
+
+// Datos que pide la compra (perfil completo). Ficticios.
+function demoProfile(index) {
+  return {
+    phone: `8${String(8000000 + index).padStart(7, '0')}`,
+    idType: 'cedula',
+    idNumber: String(110000000 + index),
+    birthDate: '1995-04-10',
+    address: { province: 'San José', canton: 'Montes de Oca', line: '' },
+  }
 }
 
 function createSeedUsers({ adminUsername, adminEmail, adminHash, demoPasswordHash }) {
@@ -117,6 +130,7 @@ function createSeedUsers({ adminUsername, adminEmail, adminHash, demoPasswordHas
       email: `cliente${index + 1}@example.com`,
       role: 'attendee',
       passwordHash: demoPasswordHash,
+      profile: demoProfile(index + 1),
     })),
   ]
 }
@@ -233,7 +247,9 @@ async function seed() {
         for (let ticketIndex = 0; ticketIndex < quantity; ticketIndex += 1) {
           const code = `EH-${ticketNumber++}`
           const used = event.status === 'finished' && eventIndex === 0 && reservationIndex === 0 && ticketIndex === 0
+          const ticketId = new mongoose.Types.ObjectId()
           ticketDocs.push(new Ticket({
+            _id: ticketId,
             code,
             reservation: reservation._id,
             event: event._id,
@@ -241,7 +257,7 @@ async function seed() {
             status: isCancelled ? 'cancelled' : used ? 'used' : 'active',
             usedAt: used ? now : null,
             validatedBy: used ? event.organizer : null,
-            qrValue: `seed:${code}`,
+            qrValue: createQrValue(ticketId),
           }))
         }
       }
