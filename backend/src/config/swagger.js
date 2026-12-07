@@ -4,6 +4,7 @@ const profilePaths = require('./swagger-profile')
 const userPaths = require('./swagger-users')
 const categoryPaths = require('./swagger-categories')
 const reviewStatsPaths = require('./swagger-reviews-stats')
+const reservationPaths = require('./swagger-reservations')
 
 const swaggerDocument = {
   openapi: '3.0.3',
@@ -26,6 +27,11 @@ const swaggerDocument = {
     { name: 'Categories' },
     { name: 'Reviews' },
     { name: 'Statistics' },
+    { name: 'Reservations' },
+    { name: 'Organizer' },
+    { name: 'Check-in' },
+    { name: 'Files' },
+    { name: 'Reports' },
   ],
   components: {
     securitySchemes: {
@@ -43,6 +49,7 @@ const swaggerDocument = {
     ...userPaths,
     ...categoryPaths,
     ...reviewStatsPaths,
+    ...reservationPaths,
   },
 }
 

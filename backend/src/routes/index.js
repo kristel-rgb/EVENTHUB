@@ -6,6 +6,11 @@ const authRoutes = require('./auth.routes')
 const profileRoutes = require('./profile.routes')
 const adminRoutes = require('./admin.routes')
 const internalJobsRoutes = require('./internal-jobs.routes')
+const reservationsRoutes = require('./reservations.routes')
+const checkinRoutes = require('./checkin.routes')
+const organizerRoutes = require('./organizer.routes')
+const reviewsRoutes = require('./reviews.routes')
+const filesReportsFeedRoutes = require('./files-reports-feed.routes')
 
 const router = express.Router()
 
@@ -16,5 +21,10 @@ router.use('/admin', adminRoutes)
 router.use('/internal/jobs', internalJobsRoutes)
 router.use('/', catalogueRoutes)
 router.use('/', eventManagementRoutes)
+router.use('/', reservationsRoutes)
+router.use('/', checkinRoutes)
+router.use('/', organizerRoutes)
+router.use('/', reviewsRoutes)
+router.use('/', filesReportsFeedRoutes)
 
 module.exports = router
