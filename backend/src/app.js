@@ -33,6 +33,12 @@ app.get('/api/docs.json', (req, res) => {
 
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument))
 
+// La API nunca debe quedar en caché (CloudFront, proxies o el navegador):
+// hay respuestas privadas (/me/tickets, /auth/me) y listados que cambian con cada compra.
+app.use('/api/v1', (req, res, next) => {
+  res.set('Cache-Control', 'no-store')
+  next()
+})
 app.use('/api/v1', routes)
 app.use(notFound)
 app.use(errorHandler)

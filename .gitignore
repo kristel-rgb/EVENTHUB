@@ -52,3 +52,8 @@ desktop.ini
 
 # ===== Temporales de Word =====
 ~$*
+
+# ===== Notas locales con contraseñas (nunca subir) =====
+contrasenaDB.txt
+*contrasena*.txt
+*password*.txt
