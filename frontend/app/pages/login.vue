@@ -18,6 +18,7 @@ const showPassword = ref(false)
 
 const googleUnavailable = computed(() => route.query.error === 'google')
 const justRegistered = computed(() => route.query.registrado === '1')
+const sessionExpired = computed(() => route.query.expirada === '1')
 const passwordReset = computed(() => route.query.restablecida === '1')
 const accountActivated = computed(() => route.query.activada === '1')
 
@@ -50,7 +51,10 @@ async function submit() {
 
 <template>
   <AuthShell title="Ingresar" subtitle="Usá tu nombre de usuario o tu correo.">
-    <p v-if="fromPurchase && !justRegistered" class="notice" role="status">
+    <p v-if="sessionExpired" class="notice" role="status">
+      <Icon name="lucide:clock" size="18" /> Tu sesión venció. Ingresá de nuevo y te devolvemos a donde estabas.
+    </p>
+    <p v-if="fromPurchase && !justRegistered && !sessionExpired" class="notice" role="status">
       <Icon name="lucide:ticket" size="18" /> Ingresá o creá una cuenta para comprar tus entradas. Después volvés al evento.
     </p>
     <p v-if="justRegistered" class="notice notice--ok" role="status">

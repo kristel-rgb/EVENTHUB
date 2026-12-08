@@ -1089,6 +1089,8 @@ Errores: `400 VALIDATION_ERROR` · `404 REVIEW_NOT_FOUND`.
 
 ### 2.23 Sesión: token de acceso y renovación (refresh token)
 
+> **Implementado así (7 de diciembre):** el backend usa la cookie `refreshToken` (`HttpOnly`, `Path=/api/v1/auth`). El frontend manda `credentials: 'include'`, renueva un minuto antes de que venza, repite la llamada después de un `TOKEN_EXPIRED` y arma las páginas privadas en el navegador para poder renovar al recargar. Detrás de CloudFront, el backend necesita `TRUST_PROXY=1` para que el límite de intentos cuente a cada persona por separado.
+
 Así se mantiene la sesión sin guardar tokens donde JavaScript los pueda leer (tarea F08).
 
 | Token | Dónde vive | Dura | Para qué |
