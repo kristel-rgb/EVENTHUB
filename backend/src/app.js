@@ -5,6 +5,7 @@ const cookieParser = require('cookie-parser')
 const swaggerUi = require('swagger-ui-express')
 const swaggerDocument = require('./config/swagger')
 const corsMiddleware = require('./config/cors')
+const env = require('./config/env')
 
 require('./models')
 
@@ -15,6 +16,8 @@ const errorHandler = require('./middlewares/error-handler')
 const app = express()
 
 app.disable('x-powered-by')
+// Detrás de CloudFront: confiar en el encabezado X-Forwarded-For que agrega el proxy (TRUST_PROXY=1)
+app.set('trust proxy', env.trustProxy)
 app.use(helmet())
 app.use(corsMiddleware)
 

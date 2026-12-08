@@ -322,7 +322,7 @@ Lo que el frontend usa de servicios externos y cómo lo hace:
 
 - **Sin secretos en el frontend.** La única variable es la URL pública de la API.
 - **Sin datos de tarjetas.** El pago lo hace la pasarela; EventHub solo guarda una referencia (`paymentRef`).
-- **Sesión:** token en cookie `SameSite=Lax` (y `Secure` en producción), borrada al cerrar sesión o al recibir `401`. Se pasará a *refresh token* en cookie `HttpOnly` del backend según la [API, sección 2.23](../docs/api/README.md#223-sesión-token-de-acceso-y-renovación-refresh-token).
+- **Sesión:** el token de acceso dura 15 minutos y se renueva solo con la cookie `HttpOnly` del backend (`refreshToken`), que JavaScript no puede leer ([API, sección 2.23](../docs/api/README.md#223-sesión-token-de-acceso-y-renovación-refresh-token)). Si la sesión vence, manda a Ingresar con el aviso "Tu sesión venció" y después vuelve a la misma página. Las páginas privadas se arman en el navegador (`routeRules` en `nuxt.config.ts`).
 - **Redirecciones seguras:** después de ingresar solo se aceptan rutas internas ([`safeRedirect`](app/utils/session.ts)). Así nadie puede usar un enlace para mandar a otro sitio.
 - **Datos personales mínimos en pantalla:** correos parcialmente ocultos en las listas (`a••••s@correo.cr`), identificación enmascarada en el perfil y, en las reseñas, solo nombre e inicial del apellido.
 - **Google:** el token de sesión nunca va en la URL.
@@ -343,7 +343,7 @@ Lo que el frontend usa de servicios externos y cómo lo hace:
 npm test
 ```
 
-**74 pruebas** con Vitest y `@nuxt/test-utils`, en un entorno de Nuxt con happy-dom. **No necesitan el backend:** las llamadas se responden con `registerEndpoint` sobre una URL de prueba (`/api-test`).
+**78 pruebas** con Vitest y `@nuxt/test-utils`, en un entorno de Nuxt con happy-dom. **No necesitan el backend:** las llamadas se responden con `registerEndpoint` sobre una URL de prueba (`/api-test`).
 
 | Archivo | Qué prueba |
 |---|---|
@@ -428,7 +428,7 @@ Cuentas de prueba (solo en esa API local): Cliente `UserTest`, Organización `So
 | F05 Cliente: reservar, cancelar, historial, entrada con QR, comentar y calificar | ✅ |
 | F06 Panel de la organización con estadísticas | ✅ (falta probarlo con datos de la API real) |
 | F07 Panel del Super Admin: cuentas, permisos, categorías, moderación, estadísticas | ✅ · filtro por organización definido en la [API 2.24](../docs/api/README.md#224-filtro-por-organización-super-admin), pendiente en pantalla |
-| F08 Cliente HTTP central, sesión, protección de páginas, errores | ✅ · renovación con refresh token definida en la [API 2.23](../docs/api/README.md#223-sesión-token-de-acceso-y-renovación-refresh-token), pendiente de conectar |
+| F08 Cliente HTTP central, sesión, renovación con refresh token, protección de páginas, errores | ✅ |
 | F09 Pruebas, accesibilidad, diseño adaptable, compilación y documentación | ✅ |
 
 **Para cerrar al 100%** falta la integración con los servicios reales:

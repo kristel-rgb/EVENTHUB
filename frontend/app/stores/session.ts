@@ -1,8 +1,7 @@
 import type { AuthResponse, User } from '~/types/models'
 
-// Sesión del usuario (Pinia). Por ahora guarda el token en memoria:
-// al recargar la página la sesión se pierde. Cuando el backend real tenga
-// el refresh token en cookie httpOnly, aquí se agrega la renovación (tarea F08).
+// Sesión del usuario (Pinia): usuario, token de acceso y cuándo vence.
+// La renovación está en composables/useApi.ts (refreshSession) y plugins/session-refresh.client.ts.
 export const useSessionStore = defineStore('session', () => {
   const user = ref<User | null>(null)
   const accessToken = ref<string | null>(null)

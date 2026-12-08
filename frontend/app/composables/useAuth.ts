@@ -10,6 +10,7 @@ export function useAuth() {
     session.setSession(res)
     // La cookie permite recuperar la sesión al recargar (ver plugins/session.ts)
     writeSessionCookie(res.accessToken, res.expiresAt)
+    writeAuthFlag(true)
     return res.user
   }
 
@@ -26,6 +27,7 @@ export function useAuth() {
     finally {
       session.clear()
       writeSessionCookie(null)
+      writeAuthFlag(false)
       // Borra de la memoria todo lo que se cargó con la sesión (entradas, panel…)
       clearNuxtData()
     }
@@ -53,6 +55,7 @@ export function useAuth() {
     const res = await api<GoogleExchangeResponse>('/auth/google/exchange', { method: 'POST', body: { code } })
     session.setSession(res)
     writeSessionCookie(res.accessToken, res.expiresAt)
+    writeAuthFlag(true)
     return res
   }
 
