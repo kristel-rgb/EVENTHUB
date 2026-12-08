@@ -13,7 +13,12 @@ export function useOrganizerEvents(filters: Ref<OrganizerEventFilters>) {
   const api = useApi()
   return useAsyncData(
     'organizer-events',
-    () => api<OrganizerEventList>('/organizer/events', { query: filters.value }),
+    () => {
+      // "Todos" y la búsqueda vacía van SIN parámetro (así lo define el contrato: status y q vacíos = sin filtro)
+      const { status, q, ...rest } = filters.value
+      const query = { ...rest, ...(status !== 'all' ? { status } : {}), ...(q?.trim() ? { q: q.trim() } : {}) }
+      return api<OrganizerEventList>('/organizer/events', { query })
+    },
     { watch: [filters] },
   )
 }

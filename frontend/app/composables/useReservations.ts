@@ -23,7 +23,7 @@ export function useOrganizerReservations(filters: Ref<ReservationFilters>) {
 export function useReservationEventOptions() {
   const api = useApi()
   return useAsyncData('organizer-event-options', async () => {
-    const res = await api<OrganizerEventList>('/organizer/events', { query: { status: 'all', sort: 'date', limit: 50, page: 1 } })
+    const res = await api<OrganizerEventList>('/organizer/events', { query: { sort: 'date', limit: 50, page: 1 } })
     return res.items
       .filter(e => e.status !== 'draft')
       .map(e => ({ _id: e._id, name: e.name, date: e.date, displayStatus: e.displayStatus }))

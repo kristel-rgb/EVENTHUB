@@ -319,6 +319,8 @@ Comprar o reservar entradas. **Requiere sesión de Asistente.**
 
 **Pago y plazo de 3 horas**
 
+> **Implementado así (7 de diciembre):** el enunciado no exige pasarela de pago, así que el backend **confirma la compra al instante** (`status: confirmed`, `paymentStatus: paid` o `free`) y emite las entradas en la misma transacción. Lo de abajo (pago pendiente y plazo de 3 h) queda para cuando se conecte una pasarela.
+
 - En un evento **de pago**, la reservación nace con `status: "pending"` y `paymentStatus: "pending"`, guarda los espacios y lleva `expiresAt = createdAt + 3 h`. **Todavía no tiene entradas.**
 - Cuando la pasarela confirma el pago (webhook), pasa a `status: "confirmed"`, `paymentStatus: "paid"`, se guardan `paidAt` y `paymentRef`, **se emiten las entradas** y se envía el correo con ellas (`ticketsSentAt`).
 - Si el pago **no se confirma en 3 horas**, una tarea programada (EventBridge + Lambda, cada 5 min) la pasa a `cancelled` con `cancelledBy: "system"` y devuelve los espacios con `$inc`. Ver la guía de base de datos, regla 4.2.
@@ -762,6 +764,8 @@ Solo sus propias reservaciones (si no, `404`).
 ---
 
 ### 2.13 Validar entradas en la puerta
+
+> **Implementado así:** el QR de cada entrada es `EH1.<id de la entrada>.<firma>` (HMAC-SHA256 con la variable `QR_SECRET`: sin el secreto nadie puede inventar una entrada). El código para escribir a mano es `EH-` + 8 dígitos y se acepta con espacios o guiones. Se validan eventos `published` **y** `finished`, porque la tarea programada marca `finished` los eventos apenas empiezan y la gente sigue llegando.
 
 Pantalla: `/organizador/validar`, pensada para el **celular** del personal en la puerta. Se escanea el QR con la cámara o se escribe el código (`EH-1042`). **La validación la hace siempre el backend**; el frontend solo muestra el resultado.
 
