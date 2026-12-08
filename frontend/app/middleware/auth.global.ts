@@ -41,7 +41,11 @@ export default defineNuxtRouteMiddleware((to) => {
   if (!allowed) return
 
   if (!session.isLoggedIn) {
-    return navigateTo({ path: '/login', query: { redirect: to.fullPath } })
+    // Si la sesión acaba de vencer, Ingresar lo explica ("Tu sesión venció")
+    const expired = useSessionExpired()
+    const query = expired.value ? { redirect: to.fullPath, expirada: '1' } : { redirect: to.fullPath }
+    expired.value = false
+    return navigateTo({ path: '/login', query })
   }
   if (allowed !== 'any' && (!role || !allowed.includes(role))) {
     return abortNavigation(createError({ statusCode: 403, statusMessage: 'Tu cuenta no tiene acceso a esta sección.' }))
