@@ -1,6 +1,6 @@
 // Correos de reservaciones (Persona 4: cloud/correos.js con SES).
 // Si el correo falla, la operación NO se revierte: se registra el error y se sigue.
-const { correoEntradas, correoCancelacion } = require('../../../cloud/correos')
+const { correoEntradas, correoCancelacion, correoRecordatorio } = require('../../../cloud/correos')
 const { formatDateCR } = require('../utils/display')
 
 function eventForEmail(event) {
@@ -25,4 +25,8 @@ function sendCancellation(user, event, reason) {
   return safeSend('cancelación', () => correoCancelacion(user.email, user.name, eventForEmail(event), reason))
 }
 
-module.exports = { sendTickets, sendCancellation }
+function sendReminder(user, event) {
+  return safeSend('recordatorio', () => correoRecordatorio(user.email, user.name, eventForEmail(event)))
+}
+
+module.exports = { sendTickets, sendCancellation, sendReminder }
