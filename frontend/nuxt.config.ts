@@ -1,6 +1,15 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   modules: ['@pinia/nuxt',  '@nuxt/icon/module'],
+
+  // Íconos: el sitio y la API comparten dominio en CloudFront, y todo lo que empieza con /api/ va al backend.
+  // Por eso el servicio de íconos de Nuxt no puede vivir en /api/_nuxt_icon (daba 404).
+  // - clientBundle.scan: los íconos que usa el código van dentro del sitio y no hace falta pedirlos.
+  // - localApiEndpoint: si alguno falta, se pide a /_nuxt_icon, que sí llega al servidor de Nuxt.
+  icon: {
+    localApiEndpoint: '/_nuxt_icon',
+    clientBundle: { scan: true },
+  },
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
