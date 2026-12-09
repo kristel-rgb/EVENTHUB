@@ -90,12 +90,9 @@ function correoContrasenaCambiada(to, nombre) {
 
 // 8. Recordatorio de un evento próximo
 function correoRecordatorio(to, nombre, evento) {
-    const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    })[char]);
     const html = plantilla('Tu evento se acerca', `
-        <p>Hola ${escapeHtml(nombre)}, te recordamos que pronto es <b>${escapeHtml(evento.name)}</b>.</p>
-        <p>${escapeHtml(evento.date)}<br>${escapeHtml(evento.location)}</p>
+        <p>Hola ${nombre}, te recordamos que pronto es <b>${evento.name}</b>.</p>
+        <p>${evento.date}<br>${evento.location}</p>
         <p><a href="${FRONTEND}/mis-entradas">Ver mis entradas</a></p>
     `);
     return sendEmail(to, `Recordatorio: ${evento.name}`, html);
