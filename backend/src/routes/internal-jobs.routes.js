@@ -1,6 +1,7 @@
 const { createHash, timingSafeEqual } = require('node:crypto')
 const express = require('express')
 const Event = require('../models/Event')
+const { sendUpcomingEventReminders } = require('../services/event-reminders.service')
 const AppError = require('../utils/app-error')
 
 const router = express.Router()
@@ -24,7 +25,8 @@ router.post('/run', async (req, res, next) => {
       ],
     }, { $set: { status: 'finished' } })
 
-    res.json({ finishedEvents: result.modifiedCount })
+    const reminders = await sendUpcomingEventReminders(now)
+    res.json({ finishedEvents: result.modifiedCount, reminders })
   } catch (error) {
     next(error)
   }
