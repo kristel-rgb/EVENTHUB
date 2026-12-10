@@ -1,0 +1,270 @@
+# Evidencia de pruebas automatizadas — Backend (Jest + Supertest + MongoDB en memoria)
+# Fecha: 2026-12-09 · Rama: main · Commit: 8d2bffc (Merge pull request #7 from kristel-rgb/fix/iconos)
+# Comando: cd backend && npm test -- --verbose --silent
+# Resultado resumido: 27 suites, 187 pruebas, todas pasan
+
+PASS tests/checkin-panel-reviews.test.js
+  Validar entradas en la puerta
+    ✓ valida con el QR una sola vez, aunque dos puertas lo escaneen a la vez (130 ms)
+    ✓ rechaza un QR falsificado, una entrada de otro evento y una cancelada (88 ms)
+    ✓ el código escrito a mano sirve con espacios y guiones, y se puede deshacer en 2 minutos (82 ms)
+    ✓ lista los eventos de los próximos 7 días (también los que ya empezaron) y el contador (71 ms)
+  Panel del organizador
+    ✓ GET /organizer/events/:id trae el evento para editar, con lo vendido por tipo (36 ms)
+    ✓ GET /organizer/stats calcula ventas, ocupación, avisos y actividad reciente (90 ms)
+  Reseñas (RF-07)
+    ✓ solo califica quien asistió, después del evento, una vez; el autor edita y borra (129 ms)
+  Inicio del cliente, imágenes y reportes
+    ✓ GET /me/feed: cambios en sus eventos, últimos espacios y eventos nuevos (39 ms)
+    ✓ POST /files/upload-intent usa S3 y traduce los errores (11 ms)
+    ✓ reportes: Express manda las filas a la Lambda y devuelve la URL firmada (78 ms)
+
+PASS tests/profile.routes.test.js
+  Profile endpoints
+    ✓ Rejects unauthenticated profile updates (202 ms)
+    ✓ Updates personal information (191 ms)
+    ✓ Protects restricted account fields (185 ms)
+    ✓ Rejects invalid profile information (163 ms)
+    ✓ Rejects incorrect current password (242 ms)
+    ✓ Rejects weak passwords (177 ms)
+    ✓ Changes password securely and revokes other sessions (1596 ms)
+
+PASS tests/auth.routes.test.js
+  Authentication endpoints
+    ✓ Registers a user securely (661 ms)
+    ✓ Rejects duplicate registration (9 ms)
+    ✓ Rejects invalid registration data (3 ms)
+    ✓ Rejects incorrect credentials (245 ms)
+    ✓ Allows login before email verification (322 ms)
+    ✓ Login, profile, refresh and logout work (375 ms)
+    ✓ Rejects unauthenticated requests (2 ms)
+    ✓ Revokes the session family when a refresh token is reused (368 ms)
+    ✓ Rejects concurrent refresh token reuse (336 ms)
+
+PASS tests/email-auth.test.js
+  ✓ Stores the token as a hash (8 ms)
+  ✓ Invalidates previous verification tokens (15 ms)
+  ✓ Rejects expired tokens (10 ms)
+  ✓ Verifies the email successfully (19 ms)
+  ✓ Prevents using the same token twice (21 ms)
+  ✓ Requests password recovery (8 ms)
+  ✓ Does not reveal nonexistent accounts (4 ms)
+  ✓ Resets the password successfully (650 ms)
+  ✓ Checks a password reset token (12 ms)
+  ✓ Resends the verification email (10 ms)
+  ✓ Limits password recovery requests (13 ms)
+  ✓ Accepts an invitation token (330 ms)
+  ✓ Revokes sessions after changing the password (658 ms)
+  ✓ Resends verification from an authenticated session (321 ms)
+
+PASS tests/catalogue.routes.test.js
+  catálogo público
+    ✓ GET /categories lista las categorías por orden (65 ms)
+    ✓ GET /locations cuenta solo eventos publicados y futuros (66 ms)
+    ✓ GET /events lista futuros publicados con referencias pobladas y ratings visibles (80 ms)
+    ✓ GET /events acepta q con tildes y busca nombres, lugares y categorías (92 ms)
+    ✓ GET /events filtra por category slug y por rangos from/to (79 ms)
+    ✓ GET /events filtra por precio gratis/pagado y ubicación exacta (95 ms)
+    ✓ GET /events ordena por fecha, precio y popularidad (102 ms)
+    ✓ GET /events pagina con valores predeterminados y aplica el límite máximo (71 ms)
+    ✓ GET /events valida filtros numéricos, fechas y opciones (53 ms)
+    ✓ GET /events rechaza fechas ISO imposibles (61 ms)
+    ✓ GET /events devuelve arreglo vacío y didYouMean null sin resultados ni sugerencia (57 ms)
+    ✓ GET /events sugiere jass → jazz y devuelve resultados corregidos (101 ms)
+    ✓ GET /events sugiere rok → rock y devuelve resultados corregidos (72 ms)
+    ✓ GET /events sugiere pedregla → pedregal y devuelve resultados corregidos (60 ms)
+    ✓ GET /events sugiere tetro nacional → teatro nacional y devuelve resultados corregidos (69 ms)
+    ✓ GET /events/:id devuelve detalles, categorías, organizador y promedio visible (67 ms)
+    ✓ GET /events/:id permite eventos cancelled (49 ms)
+    ✓ GET /events/:id permite eventos finished (56 ms)
+    ✓ GET /events/:id valida ObjectId y devuelve 404 para inexistentes y borradores (55 ms)
+    ✓ GET /events/:id?preview=1 requiere sesión y restringe el borrador a su dueño o admin (73 ms)
+    ✓ GET /events/:id?preview=1 devuelve 404 para otra cuenta aun si el evento existe (60 ms)
+
+PASS tests/reservations.routes.test.js
+  POST /events/:id/reservations
+    ✓ compra un tipo de entrada: confirma, emite una entrada por espacio, descuenta cupos y envía el correo (29 ms)
+    ✓ un evento gratis queda como "free" (21 ms)
+    ✓ sin sesión responde 401 (6 ms)
+    ✓ una organización no compra y un perfil incompleto (cuenta de Google) tampoco (14 ms)
+    ✓ valida tipo de entrada, cantidad y estado del evento (33 ms)
+    ✓ avisa cuántas quedan cuando no alcanzan (13 ms)
+    ✓ concurrencia: 10 personas compran el último espacio a la vez y solo una lo consigue (124 ms)
+  Mis entradas y cancelar (cliente)
+    ✓ GET /me/tickets trae el QR firmado, el evento y si se puede cancelar (38 ms)
+    ✓ cancela su reservación: devuelve los espacios y cancela las entradas (55 ms)
+    ✓ respeta la política del evento (48 h) y no deja cancelar reservaciones ajenas (37 ms)
+    ✓ reenviar: espera un minuto desde el último envío (48 ms)
+    ✓ GET /me/reservations filtra por estado (39 ms)
+  Reservaciones del organizador
+    ✓ solo ve las de sus eventos, con búsqueda sin tildes, conteos y resumen (67 ms)
+    ✓ busca por código de entrada y el detalle trae el correo completo y las entradas (70 ms)
+    ✓ el organizador cancela sin el límite de la política y el Super Admin ve todo (53 ms)
+    ✓ un cliente no entra al panel (3 ms)
+
+PASS tests/event-lifecycle.routes.test.js
+  ciclo de vida de eventos
+    ✓ publicar un borrador completo y rechazar un borrador incompleto (49 ms)
+    ✓ publicar rechaza eventos no borrador y eventos de otro organizador (29 ms)
+    ✓ duplicar crea un borrador sin ventas y conserva el organizador (35 ms)
+    ✓ duplicar oculta eventos de otro organizador y permite al admin (34 ms)
+    ✓ cancelar actualiza evento, reservas, entradas, cupos y registra un EventUpdate (71 ms)
+    ✓ cancelar rechaza eventos ajenos, no publicados y ya cancelados (46 ms)
+    ✓ eliminar permite solo borradores propios y admite administradores (64 ms)
+    ✓ las operaciones requieren sesión y el permiso correspondiente (30 ms)
+
+PASS tests/event-management.routes.test.js
+  gestión de eventos
+    ✓ GET /organizer/events requiere sesión y permiso de eventos (25 ms)
+    ✓ GET /organizer/events limita al dueño, busca y pagina; admin lista todos (51 ms)
+    ✓ POST /events exige permiso y crea un borrador ligado al token (44 ms)
+    ✓ POST /events valida campos y fechas del formulario (24 ms)
+    ✓ PATCH /events/:id solo permite editar al dueño o a un admin (52 ms)
+    ✓ PATCH /events/:id devuelve 404 si no existe y valida capacidad vendida (33 ms)
+    ✓ PATCH de fecha y lugar publicados registra EventUpdate (44 ms)
+    ✓ PATCH con fecha inválida responde con error de validación (21 ms)
+
+PASS tests/google-auth.test.js
+  Google authentication
+    ✓ Exchanges a valid Google login code (74 ms)
+    ✓ Rejects invalid codes (9 ms)
+    ✓ Rejects expired codes (24 ms)
+    ✓ Rejects reused codes (17 ms)
+    ✓ Completes the Google user profile (44 ms)
+    ✓ Rejects profile updates without authentication (2 ms)
+
+PASS tests/admin-users.test.js
+  ✓ Rejects unauthenticated users (4 ms)
+  ✓ Rejects attendees (2 ms)
+  ✓ Creates an account and sends an invitation (26 ms)
+  ✓ Rejects duplicate accounts (6 ms)
+  ✓ Lists accounts with masked emails (5 ms)
+  ✓ Returns account details (8 ms)
+  ✓ Updates an account status (15 ms)
+  ✓ Prevents administrators from modifying themselves (2 ms)
+  ✓ Returns the permissions catalog (2 ms)
+  ✓ Records administrative actions (3 ms)
+
+PASS tests/app-model-registration.test.js
+  ✓ importar solo app registra modelos y popula el organizador del catálogo (120 ms)
+
+PASS tests/admin-stats.test.js
+  ✓ Rejects unauthenticated users (4 ms)
+  ✓ Returns general statistics (20 ms)
+  ✓ Supports a seven-day period (25 ms)
+  ✓ Supports a ninety-day period (14 ms)
+  ✓ Rejects invalid periods (4 ms)
+  ✓ Lists registered organizers (10 ms)
+  ✓ Rejects organizers accessing admin statistics (3 ms)
+  ✓ Calculates ticket sales and revenue (23 ms)
+
+PASS tests/admin-reviews.test.js
+  ✓ Rejects unauthenticated users (9 ms)
+  ✓ Lists flagged reviews (18 ms)
+  ✓ Requires a reason to hide a review (6 ms)
+  ✓ Hides a review (24 ms)
+  ✓ Recalculates event ratings (3 ms)
+  ✓ Lists hidden reviews (12 ms)
+  ✓ Restores a hidden review (45 ms)
+
+PASS tests/admin-categories.test.js
+  ✓ Rejects unauthenticated users (5 ms)
+  ✓ Creates a category (27 ms)
+  ✓ Rejects duplicate categories (7 ms)
+  ✓ Rejects invalid category names (4 ms)
+  ✓ Lists categories (9 ms)
+  ✓ Updates a category and its slug (20 ms)
+  ✓ Prevents deleting categories used by events (8 ms)
+  ✓ Deletes unused categories (9 ms)
+
+PASS tests/domain.models.test.js
+  validaciones e índices de los modelos de dominio
+    ✓ Category requiere nombre y slug válido y declara índices únicos (2 ms)
+    ✓ Event calcula totales de entradas, valida su estado e índices (6 ms)
+    ✓ Reservation valida cantidad y total e índices de consulta (1 ms)
+    ✓ Ticket valida estados y declara índices únicos y de consulta (1 ms)
+    ✓ Review valida rating, comentario y unicidad por evento y autor (2 ms)
+    ✓ EventUpdate valida tipo y campos permitidos e indexa el historial (1 ms)
+    ✓ Report valida formato y los datos requeridos por tipo (3 ms)
+    ✓ MongoDB crea los índices declarados y rechaza nombres de categoría duplicados (16 ms)
+
+PASS tests/trust-proxy.test.js
+  ✓ sin TRUST_PROXY no confía en X-Forwarded-For (desarrollo) (144 ms)
+  ✓ con TRUST_PROXY=1, el bloqueo por intentos es por persona y no para todos (327 ms)
+  ✓ TRUST_PROXY inválido detiene el arranque (19 ms)
+
+PASS tests/cache-control.test.js
+  ✓ las respuestas de /api/v1 llevan Cache-Control: no-store (13 ms)
+  ✓ también los errores de la API (por ejemplo 401) llevan no-store (3 ms)
+
+PASS tests/user.model.test.js
+  modelo User mínimo
+    ✓ aplica los valores predeterminados del contrato (2 ms)
+    ✓ requiere nombre y correo y valida los roles permitidos (1 ms)
+    ✓ valida teléfono, identificación y mayoría de edad cuando se proporcionan (1 ms)
+    ✓ declara índices únicos y de consulta requeridos
+
+PASS tests/app.test.js
+  esqueleto de la API
+    ✓ responde en el endpoint de salud bajo /api/v1 (12 ms)
+    ✓ permite CORS con credenciales desde el origen configurado (2 ms)
+    ✓ usa el formato centralizado para rutas inexistentes (2 ms)
+    ✓ permite al middleware de prueba entregar req.user y revisar permisos (2 ms)
+    ✓ rechaza solicitudes privadas sin identidad simulada (1 ms)
+    ✓ rechaza una identidad simulada sin el permiso requerido (2 ms)
+    ✓ ignora headers de prueba fuera del entorno test (2 ms)
+
+PASS tests/internal-jobs.routes.test.js
+  ✓ rechaza una petición si falta el secreto o no coincide (18 ms)
+  ✓ limita la actualización a eventos publicados cuya fecha ya pasó (4 ms)
+  ✓ reintenta un fallo y evita repetir un recordatorio para un asistente (11 ms)
+
+PASS tests/security.test.js
+  ✓ Hides Express information (8 ms)
+  ✓ Includes security headers (2 ms)
+  ✓ Rejects invalid JSON (5 ms)
+  ✓ Handles nonexistent routes (2 ms)
+  ✓ Rejects unauthorized origins (2 ms)
+  ✓ Allows requests without an origin (2 ms)
+
+PASS tests/auth-rate-limit.test.js
+  ✓ Blocks excessive login attempts (19 ms)
+
+PASS tests/authorization.test.js
+  ✓ Allows administrators (5 ms)
+  ✓ Rejects attendees (8 ms)
+  ✓ Rejects organizers (6 ms)
+  ✓ Rejects unauthenticated users (2 ms)
+
+PASS tests/seed.test.js
+  usuarios del seed
+    ✓ cada cuenta recibe hash de contraseña y las cuentas demo comparten uno (6 ms)
+
+PASS tests/ownership.test.js
+  Ownership validation
+    ✓ Allows the resource owner (1 ms)
+    ✓ Rejects a different user (2 ms)
+    ✓ Rejects unauthenticated users
+
+PASS tests/auth-tokens.test.js
+  Authentication tokens
+    ✓ Generates a valid access token (1 ms)
+    ✓ Generates a valid refresh token (1 ms)
+    ✓ Rejects invalid tokens (3 ms)
+    ✓ Rejects refresh token as access token (1 ms)
+    ✓ Generates unique refresh tokens
+    ✓ Hashes tokens correctly
+    ✓ Generates unique random tokens
+
+PASS tests/permissions.test.js
+  User permissions
+    ✓ Attendee can create reservations
+    ✓ Organizer can create events (1 ms)
+    ✓ Administrator can manage users and categories
+    ✓ Revoked permissions are removed
+    ✓ Non-admin users cannot receive administrative permissions (1 ms)
+
+Test Suites: 27 passed, 27 total
+Tests:       187 passed, 187 total
+Snapshots:   0 total
+Time:        24.93 s, estimated 38 s
