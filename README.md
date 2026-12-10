@@ -84,8 +84,6 @@ Todas indexadas en [`docs/evidencias/`](docs/evidencias/README.md).
 | Persona 3 | **Eventos, reservaciones y entradas** | Catálogo, gestión de eventos, compra sin sobreventa, entradas con QR firmado, validación en la puerta, reseñas y estadísticas |
 | Persona 4 | **Servicios en la nube** | Amazon SES (correos), S3 (imágenes y reportes), Lambda + API Gateway (reportes CSV/PDF), EventBridge Scheduler + Lambda (tareas programadas) |
 
-El reparto completo está en [`EventHub_Division_Completa_4_Integrantes.docx`](EventHub_Division_Completa_4_Integrantes.docx).
-
 ---
 
 ## 3. Tecnologías
